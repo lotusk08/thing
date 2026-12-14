@@ -1,5 +1,6 @@
 import { isBlank, newDecision, newOption, parseDecision } from './core/decision';
 import { demo } from './core/demo';
+import { readDecisionHash } from './core/link';
 import { listAt, type Add, type Ref } from './core/diagram';
 import { toMarkdown } from './core/markdown';
 import { models } from './core/models';
@@ -33,26 +34,47 @@ function fresh(): Saved {
 	return { decision, inputs: normalized({}, decision), touched: {}, active: models[0]!.id, view: 'form' };
 }
 
+/** A saved decision from anything raw (stored, or a link), or null if unusable. */
+function parseSaved(raw: unknown): Saved | null {
+	const decision = isRecord(raw) ? parseDecision(raw.decision) : null;
+	if (!isRecord(raw) || !decision) return null;
+	const inputs = isRecord(raw.inputs) ? raw.inputs : {};
+	const touched = isRecord(raw.touched) ? raw.touched : {};
+	return {
+		decision,
+		inputs: normalized(inputs, decision),
+		touched: Object.fromEntries(models.map((m) => [m.id, touched[m.id] === true])),
+		active: models.find((m) => m.id === raw.active)?.id ?? models[0]!.id,
+		view: raw.view === 'map' ? 'map' : 'form'
+	};
+}
+
 function load(): Saved {
 	try {
-		const raw: unknown = JSON.parse(globalThis.localStorage?.getItem(STORAGE_KEY) ?? 'null');
-		const decision = isRecord(raw) ? parseDecision(raw.decision) : null;
-		if (!isRecord(raw) || !decision) return fresh();
-		const inputs = isRecord(raw.inputs) ? raw.inputs : {};
-		const touched = isRecord(raw.touched) ? raw.touched : {};
-		return {
-			decision,
-			inputs: normalized(inputs, decision),
-			touched: Object.fromEntries(models.map((m) => [m.id, touched[m.id] === true])),
-			active: models.find((m) => m.id === raw.active)?.id ?? models[0]!.id,
-			view: raw.view === 'map' ? 'map' : 'form'
-		};
+		return parseSaved(JSON.parse(globalThis.localStorage?.getItem(STORAGE_KEY) ?? 'null')) ?? fresh();
 	} catch {
 		return fresh();
 	}
 }
 
-const initial = load();
+/**
+ * A decision opened from a `#decision=` link (core/link.ts). It replaces the one on
+ * this device, after asking when that one has anything in it. The hash is cleared
+ * either way, so a reload keeps what was chosen.
+ */
+function fromLink(stored: Saved): Saved | null {
+	const location = globalThis.location;
+	if (!location?.hash) return null;
+	const linked = parseSaved(readDecisionHash(location.hash));
+	if (!linked) return null;
+	globalThis.history?.replaceState(null, '', location.pathname + location.search);
+	const used = isBlank(stored.decision) && !Object.values(stored.touched).some(Boolean);
+	if (!used || globalThis.confirm?.('Open the decision in this link? It replaces the one on this device.')) return linked;
+	return null;
+}
+
+const stored = load();
+const initial = fromLink(stored) ?? stored;
 
 class DecisionStore {
 	decision = $state<Decision>(initial.decision);

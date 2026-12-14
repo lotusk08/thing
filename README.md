@@ -106,6 +106,20 @@ Things deploys to **[thing.stevehoang.com](https://thing.stevehoang.com)** as a 
 
 The build downloads the title font from stevehoang.com (see Design), so the build host needs to reach it. Otherwise the title falls back to Newsreader.
 
+## Use with Claude (MCP)
+
+The Worker also serves a remote MCP server at `/mcp` (`src/worker/`), so Claude can weigh a decision with the same six frameworks. Decisions live in your browser, so the server never sees a saved one: it returns the result and a link that opens the decision in Things.
+
+1. In claude.ai or the Claude apps, go to **Customize › Connectors › Add custom connector**.
+2. URL: `https://thing.stevehoang.com/mcp`. No authentication is needed.
+
+| Tool | What it does |
+| - | - |
+| `list_frameworks` | The six frameworks and the inputs each one takes |
+| `weigh_decision` | Scores two to five options with the frameworks given, and returns the verdict, each framework's pick, a Markdown summary and a link that opens it in Things |
+
+A link carries the decision in its `#decision=` part; opening one asks before it replaces the decision already on the device. To make the endpoint private, set a token: `npx wrangler secret put MCP_TOKEN`, then add it in the connector as **Authorization: Bearer** `<MCP_TOKEN>`.
+
 ## Architecture
 
 ```
