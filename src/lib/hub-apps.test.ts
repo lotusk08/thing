@@ -23,6 +23,7 @@ describe("the apps around IO", () => {
       "think",
       "why",
       "thing",
+      "books",
     ]);
     expect(HUB_APPS.find((a) => a.id === "write")?.href).toBe(
       "https://io.stevehoang.com/hub/open/write",

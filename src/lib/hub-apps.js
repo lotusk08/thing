@@ -1,7 +1,7 @@
 /**
  * <hub-apps self="why">: the apps around IO (io.stevehoang.com), as one small button that opens a
- * list: IO, plan, write, think, why and thing. On its own the app opens the other one in this tab
- * (plan and write sign in through IO); opened inside IO (`?embed=1`, in a frame) it asks IO to
+ * list: IO, plan, write, think, why, thing and books. On its own the app opens the other one in this tab
+ * (plan, write and books sign in through IO); opened inside IO (`?embed=1`, in a frame) it asks IO to
  * switch, so IO stays the one shell and every app it opened stays loaded. The same file lives in
  * each app; IO's docs/HUB.md describes the contract.
  */
@@ -38,6 +38,12 @@ export const HUB_APPS = [
     name: "thing",
     note: "Decisions",
     href: "https://thing.stevehoang.com/",
+  },
+  {
+    id: "books",
+    name: "books",
+    note: "Ebooks to Kindle",
+    href: HUB_ORIGIN + "/hub/open/books",
   },
 ];
 

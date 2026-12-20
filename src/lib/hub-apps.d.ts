@@ -1,5 +1,5 @@
 export interface HubAppLink {
-  id: "io" | "plan" | "write" | "think" | "why" | "thing";
+  id: "io" | "plan" | "write" | "think" | "why" | "thing" | "books";
   name: string;
   note: string;
   href: string;
