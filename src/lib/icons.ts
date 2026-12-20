@@ -17,6 +17,7 @@ import mindmap from 'ss/icons/line/mindmap.svg?raw';
 import plus from 'ss/icons/line/plus.svg?raw';
 import refresh from 'ss/icons/line/refresh.svg?raw';
 import trash from 'ss/icons/line/trash.svg?raw';
+import upload from 'ss/icons/line/upload.svg?raw';
 import noteInfo from 'ss/icons/solid/circle-exclamation.svg?raw';
 import noteTip from 'ss/icons/solid/lightbulb.svg?raw';
 import noteWarning from 'ss/icons/solid/triangle-exclamation.svg?raw';
@@ -39,7 +40,8 @@ const line = {
 	mindmap,
 	plus,
 	refresh,
-	trash
+	trash,
+	upload
 };
 /** SS's note icons (`notes` in `ss/icons`), by note type. */
 const solid = { 'note-tip': noteTip, 'note-info': noteInfo, 'note-warning': noteWarning };

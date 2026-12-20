@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { optionLabel } from '$lib/core/util';
 	import { NOTES } from '$lib/icons';
+	import { fileName, saveToIo } from '$lib/io';
 	import { store } from '$lib/state.svelte';
 	import Icon from './Icon.svelte';
 
@@ -30,6 +31,18 @@
 			toast = 'Clipboard blocked. Copy the Markdown below.';
 			timer = setTimeout(() => (toast = ''), 4000);
 		}
+	}
+
+	function toIo() {
+		const sent = saveToIo({
+			name: fileName(store.decision.title, 'decision', 'md'),
+			mime: 'text/markdown',
+			text: store.markdown()
+		});
+		if (sent) return;
+		clearTimeout(timer);
+		toast = 'Allow pop-ups for Things to save to IO.';
+		timer = setTimeout(() => (toast = ''), 4000);
 	}
 
 	function selectAll(node: HTMLTextAreaElement) {
@@ -76,6 +89,13 @@
 					<span class="part"><span class="ss-dot"></span>{plural(verdict.filled, 'model')}</span>
 				{/if}
 			</p>
+
+			<span class="ss-tip">
+				<button type="button" class="ss-swap" aria-label="Save to IO" onclick={toIo}>
+					<span data-state="io" class="on"><Icon name="upload" /></span>
+				</button>
+				<span role="tooltip">Save to IO</span>
+			</span>
 
 			<span class="ss-tip">
 				<button
@@ -216,7 +236,7 @@
 		background: var(--ss-warning);
 	}
 
-	/* The copy button sits at the right edge: anchor its tooltip (and its growth) there. */
+	/* The IO and copy buttons sit at the right edge: anchor their tooltips (and their growth) there. */
 	.ss-tip > [role='tooltip'] {
 		right: 0;
 		left: auto;
