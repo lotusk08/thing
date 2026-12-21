@@ -55,7 +55,6 @@
 				<span class:shimmer={store.blank}>{store.blank ? 'Load demo' : 'New decision'}</span>
 			</button>
 			<span class="ss-dot"></span>
-			<hub-apps self="thing" class="hub"></hub-apps>
 			<button class="ss-mode" type="button" aria-label="Switch light and dark" onclick={toggleMode}>
 				<!-- eslint-disable-next-line svelte/no-at-html-tags -- SS's own SVG, never user input -->
 				{@html modeIcon('mode-clip')}
@@ -85,16 +84,6 @@
 
 	.ss-topbar-end {
 		gap: var(--ss-space-1);
-	}
-
-	.hub {
-		--hub-size: 1.75rem;
-		--hub-radius: var(--ss-radius-sm);
-		--hub-panel: var(--ss-bg);
-		--hub-ink: var(--ss-tx);
-		--hub-hover: var(--ss-bg-2);
-		--hub-accent: var(--ss-accent);
-		color: var(--ss-tx-2);
 	}
 
 	main {
