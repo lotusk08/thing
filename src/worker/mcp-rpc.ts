@@ -147,8 +147,3 @@ export async function serveMcp(request: Request, server: McpServerInfo): Promise
 	const single = await answer(server, body as Message);
 	return single === null ? respond(null, 202) : respond(single);
 }
-
-export function bearer(request: Request): string {
-	const header = request.headers.get('authorization') ?? '';
-	return header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-}
