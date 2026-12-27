@@ -73,6 +73,13 @@ describe('normalizeInputs', () => {
 		expect(v.items[1]!.id).toEqual(expect.any(String));
 	});
 
+	it('gives a repeated list id a new one', () => {
+		const v = normalizeInputs(schema, { items: [{ id: '1', name: 'A' }, { id: '1', name: 'B' }] }, decision('A', 'B'));
+		expect(v.items.map((x) => x.name)).toEqual(['A', 'B']);
+		expect(v.items[0]!.id).toBe('1');
+		expect(v.items[1]!.id).not.toBe('1');
+	});
+
 	it("accepts '' as an unanswered choice", () => {
 		expect(normalizeInputs(schema, { c: '' }, d).c).toBe('');
 	});

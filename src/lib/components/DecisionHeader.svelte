@@ -1,9 +1,15 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { store } from '$lib/state.svelte';
 	import Icon from './Icon.svelte';
 
 	let chips: HTMLElement;
+
+	/** Open when a decision arrives with notes; after that the reader opens and closes it, even with the notes cleared. */
+	let notesOpen = $derived.by(() => {
+		void store.decision;
+		return untrack(() => !!store.decision.notes);
+	});
 
 	async function addOption() {
 		const id = store.addOption();
@@ -74,7 +80,7 @@
 		</button>
 	</div>
 
-	<details class="notes" open={!!store.decision.notes}>
+	<details class="notes" bind:open={notesOpen}>
 		<summary><Icon name="chevron-right" /> Notes</summary>
 		<label for="decision-notes" class="sr-only">Notes</label>
 		<textarea id="decision-notes" class="ss-input" rows="3" placeholder="Context, constraints, deadline…" bind:value={store.decision.notes}></textarea>

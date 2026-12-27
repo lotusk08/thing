@@ -59,22 +59,24 @@ function load(): Saved {
 
 /**
  * A decision opened from a `#decision=` link (core/link.ts). It replaces the one on
- * this device, after asking when that one has anything in it. The hash is cleared
- * either way, so a reload keeps what was chosen.
+ * this device, after asking unless that one is `blank`. The hash is cleared either
+ * way, so a reload keeps what was chosen.
  */
-function fromLink(stored: Saved): Saved | null {
+function fromLink(blank: boolean): Saved | null {
 	const location = globalThis.location;
 	if (!location?.hash) return null;
 	const linked = parseSaved(readDecisionHash(location.hash));
 	if (!linked) return null;
 	globalThis.history?.replaceState(null, '', location.pathname + location.search);
-	const used = isBlank(stored.decision) && !Object.values(stored.touched).some(Boolean);
-	if (!used || globalThis.confirm?.('Open the decision in this link? It replaces the one on this device.')) return linked;
+	if (blank || globalThis.confirm?.('Open the decision in this link? It replaces the one on this device.')) return linked;
 	return null;
 }
 
+/** Nothing entered: no title, notes or option names, and no model touched. */
+const untouched = (s: Pick<Saved, 'decision' | 'touched'>) => isBlank(s.decision) && !Object.values(s.touched).some(Boolean);
+
 const stored = load();
-const initial = fromLink(stored) ?? stored;
+const initial = fromLink(untouched(stored)) ?? stored;
 
 class DecisionStore {
 	decision = $state<Decision>(initial.decision);
@@ -108,7 +110,7 @@ class DecisionStore {
 	});
 
 	/** Nothing entered yet: the topbar offers the demo rather than a new decision. */
-	blank = $derived(isBlank(this.decision) && !Object.values(this.touched).some(Boolean));
+	blank = $derived(untouched(this));
 
 	canAddOption = $derived(this.decision.options.length < MAX_OPTIONS);
 	canRemoveOption = $derived(this.decision.options.length > MIN_OPTIONS);
@@ -170,6 +172,14 @@ class DecisionStore {
 			touched: Object.fromEntries(models.map((m) => [m.id, m.id in inputs])),
 			active: models[0]!.id
 		});
+	}
+
+	/** A link opened while the app is already on screen: only the hash changes, so nothing reloads. */
+	openLink() {
+		const linked = fromLink(this.blank);
+		if (!linked) return;
+		this.#take(linked);
+		this.view = linked.view;
 	}
 
 	/** Put a whole decision in place. The view stays as it is. */

@@ -89,7 +89,10 @@
 		settle = setTimeout(() => {
 			const width = item || measure(strip);
 			const next = width ? steps[Math.max(0, Math.min(steps.length - 1, Math.round(strip.scrollLeft / width)))] : undefined;
-			if (next !== undefined && next !== value) value = next;
+			if (next === undefined || next === value) return;
+			value = next;
+			// A swipe checks no radio, so say it changed, as a tap does (the form marks its model as entered).
+			strip.parentElement?.dispatchEvent(new Event('change', { bubbles: true }));
 		}, 120);
 	}
 

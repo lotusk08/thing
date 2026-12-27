@@ -219,11 +219,15 @@ function normalizeField(f: Field, v: unknown, d: Decision): unknown {
 			const src = isRecord(v) ? v : {};
 			return Object.fromEntries(d.options.map((o) => [o.id, normalizeInputs(f.fields, src[o.id], d)]));
 		}
-		case 'list':
-			return (Array.isArray(v) ? v : []).slice(0, f.max ?? Infinity).map((item) => ({
-				...normalizeInputs(f.fields, item, d),
-				id: isRecord(item) && typeof item.id === 'string' ? item.id : uid()
-			}));
+		case 'list': {
+			// Ids key the rows on screen, so a missing or repeated one gets a new one.
+			const seen = new Set<string>();
+			return (Array.isArray(v) ? v : []).slice(0, f.max ?? Infinity).map((item) => {
+				const id = isRecord(item) && typeof item.id === 'string' && !seen.has(item.id) ? item.id : uid();
+				seen.add(id);
+				return { ...normalizeInputs(f.fields, item, d), id };
+			});
+		}
 	}
 }
 

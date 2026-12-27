@@ -42,6 +42,8 @@
 	}
 </script>
 
+<svelte:window onhashchange={() => store.openLink()} />
+
 <svelte:head>
 	<title>{title ? `${title} · Things` : 'Things · Decide with six frameworks'}</title>
 </svelte:head>

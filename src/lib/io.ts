@@ -21,6 +21,9 @@ export function fileName(title: string, fallback: string, ext: string): string {
 	return `${slug || fallback}.${ext}`;
 }
 
+/** The last hand-over's listener: IO's window has one name, so a new file takes the place of one not saved yet. */
+let waiting: ((event: MessageEvent<{ type?: string } | null>) => void) | undefined;
+
 /** Open IO's Save to IO page and hand it the file. False when the pop-up was blocked. */
 export function saveToIo(file: IoFile): boolean {
 	const win = window.open(`${IO}/shared/save?from=thing`, 'io-save');
@@ -30,6 +33,8 @@ export function saveToIo(file: IoFile): boolean {
 		if (event.data?.type === 'io-ready') win.postMessage({ type: 'io-save', ...file }, IO);
 		if (event.data?.type === 'io-saved') window.removeEventListener('message', listen);
 	};
+	if (waiting) window.removeEventListener('message', waiting);
+	waiting = listen;
 	window.addEventListener('message', listen);
 	return true;
 }
